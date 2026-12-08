@@ -119,3 +119,27 @@ body.admin-open{cursor:default}
   h1 { font-size: clamp(30px, 7vw, 44px); }
   .screen { padding: 52px 16px 16px; }
 }
+
+/* ---------------------------------------------------------------------------
+   Киоск в портрете: телевизор повёрнут вертикально (1080×1920 и подобные).
+   Обработка и результат — в одну колонку; квадратная карточка занимает почти
+   всю ширину, QR под ней. vw/vh тянутся и на 4K-панель в портрете.
+   --------------------------------------------------------------------------- */
+@media (orientation: portrait) and (min-width: 901px) {
+  .brand { padding: 24px 36px; }
+  .screen { padding: 88px 48px 48px; }
+  h1 { font-size: clamp(56px, 10vw, 120px); }
+  .lead { font-size: clamp(20px, 2.4vw, 30px); margin-bottom: 36px; }
+  .digit { font-size: min(52vw, 34vh); }
+
+  .proc-wrap { flex-direction: column; gap: 40px; }
+  #proc-img { width: min(80vw, 50vh); }
+  .proc-side { text-align: center; max-width: 80vw; }
+  .proc-text { font-size: clamp(30px, 4vw, 52px); }
+
+  .result-wrap { flex-direction: column; gap: 36px; }
+  #final { width: min(84vw, 58vh); }
+  .qr-card { width: min(84vw, 620px); padding: 28px; }
+  #qr { max-width: min(30vw, 280px); }
+  .qr-lead { font-size: clamp(18px, 2vw, 24px); }
+}
