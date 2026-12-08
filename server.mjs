@@ -30,7 +30,7 @@ const photoPageUrl = (id) => `${PUBLIC_BASE}/urc24/photo/${id}`;
 const app = express();
 app.disable('x-powered-by');
 app.use(express.json({ limit: '64kb' }));
-app.use(express.static(join(root, 'public'), { etag: false, maxAge: 0 }));
+app.use(express.static(join(root, 'public'), { etag: false, maxAge: 0, setHeaders: (res) => res.setHeader('Cache-Control', 'no-store') }));
 app.use('/shots', express.static(state.shotsDir, { etag: false, maxAge: 0 }));
 
 const upload = multer({

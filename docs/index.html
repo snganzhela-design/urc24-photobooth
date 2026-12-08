@@ -10,11 +10,15 @@
   <meta property="og:title" content="URC24 · Фотозона «Стань пилотом»">
   <meta property="og:description" content="Нажми кнопку — камера снимет кадр и оформит его в карточку пилота URC24. Демо работает прямо в браузере.">
   <meta property="og:url" content="https://snganzhela-design.github.io/urc24-photobooth/">
-<link rel="stylesheet" href="kiosk.css?v=27daab4e">
+<link rel="stylesheet" href="kiosk.css?v=6c063b37">
 </head>
 <body data-state="boot">
   <video id="cam" autoplay muted playsinline></video>
   <div id="scrim"></div>
+  <div class="look-up" aria-hidden="true">
+    <svg width="46" height="46" viewBox="0 0 24 24" fill="none"><path d="M12 19V5M5 12l7-7 7 7" stroke="#FF4D00" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span>Смотрите, пожалуйста, в камеру</span>
+  </div>
 
   <header class="brand">
     <span class="wordmark">URC<b>24</b> <span class="by">by unigeniq</span></span>
