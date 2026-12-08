@@ -83,10 +83,13 @@
     const aiTxt = !status.ai.configured ? '<span class="bad">ключ не задан</span>'
       : rt.aiDisabled ? `<span class="bad">заблокирован: ${rt.aiDisabledReason || 'ошибка ключа/баланса'}</span>`
       : rt.aiEnabled ? `<span class="ok">включён</span> · ${status.ai.gateway}` : '<span class="warn">выключен оператором</span>';
-    $('#ai-state').innerHTML = aiTxt;
+    const provider = status.ai.provider;
+    const remoteModel = provider === 'qwen' || provider === 'lan';
+    $('#ai-state').innerHTML = remoteModel ? `${provider === 'lan' ? 'Qwen на ноутбуке обработки' : 'QwenCloud'} · ${aiTxt}` : aiTxt;
     $('#ai-toggle').textContent = rt.aiEnabled ? 'Выключить ИИ (только рамка)' : 'Включить ИИ';
     $('#ai-reset').hidden = !rt.aiDisabled;
-    const models = [...new Set([...(status.ai.models || []), 'gemini-2.5-flash-image', 'gemini-3.1-flash-image'])];
+    const models = remoteModel ? [] : [...new Set([...(status.ai.models || []), 'gemini-2.5-flash-image', 'gemini-3.1-flash-image'])];
+    $('#model').disabled = remoteModel;
     $('#model').innerHTML = `<option value="">из .env (${(status.ai.models || []).join(', ')})</option>` + models.map((m) => `<option value="${m}" ${rt.model === m ? 'selected' : ''}>${m}</option>`).join('');
     $('#style').value = rt.style;
     $('#up-state').innerHTML = !status.upload.configured ? '<span class="bad">UPLOAD_TOKEN не задан — QR не будет работать</span>'

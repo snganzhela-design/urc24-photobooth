@@ -1,7 +1,7 @@
 // Шаг 0: смоук ИИ на реальных кадрах.
 //   node scripts/smoke-ai.mjs <photo.jpg|dir> [model1,model2] [--out=dir]
 // Для каждой картинки и модели пишет результат в smoke-out/, печатает сводку: время, отказы, mime.
-// Ключ/шлюз — из photobooth/.env (AI_BASE_URL, AI_API_KEY).
+// Провайдер, модель и ключ — из photobooth/.env.
 
 import { fileURLToPath } from 'node:url';
 import { dirname, join, basename, extname, resolve } from 'node:path';
@@ -11,7 +11,7 @@ import { aiConfig, generateSuit, saveResult } from '../lib/ai.mjs';
 import { prepGuest } from '../lib/prep.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-dotenv.config({ path: join(root, '.env') });
+dotenv.config({ path: [join(root, 'kiosk-pair.env'), join(root, '.env')] });
 
 const args = process.argv.slice(2).filter((a) => !a.startsWith('--'));
 const outArg = process.argv.find((a) => a.startsWith('--out='));
@@ -22,9 +22,9 @@ if (!input) {
   process.exit(2);
 }
 const cfg = aiConfig();
-const models = args[1] ? args[1].split(',') : cfg.models;
+const models = args[1] && cfg.provider === 'gemini' ? args[1].split(',') : cfg.models;
 if (!cfg.apiKey) {
-  console.error('AI_API_KEY не задан в photobooth/.env');
+  console.error('Укажите настройки провайдера ИИ в photobooth/.env');
   process.exit(2);
 }
 

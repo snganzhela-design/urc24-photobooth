@@ -1,5 +1,9 @@
 node_modules/
 .env
+kiosk.env
+processing-pair.env
+kiosk-pair.env
+qwen-runtime/
 shots/
 logs/
 smoke-out/

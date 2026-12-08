@@ -14,7 +14,7 @@ import { aiConfig, generateSuit, saveResult } from './lib/ai.mjs';
 import { prepGuest } from './lib/prep.mjs';
 
 const root = dirname(fileURLToPath(import.meta.url));
-dotenv.config({ path: join(root, '.env') });
+dotenv.config({ path: [join(root, 'kiosk-pair.env'), join(root, '.env')] });
 
 const PORT = Number(process.env.PORT || 3777);
 const PUBLIC_BASE = (process.env.PUBLIC_BASE || 'https://api.unigeniq.com').replace(/\/+$/, '');
@@ -62,7 +62,10 @@ app.get('/api/status', (req, res) => {
     inFlight: state.inFlight,
     upload: uploader.status(),
     runtime: rt,
-    ai: { configured: Boolean(ai.apiKey), gateway: ai.baseUrl, models: rt.model ? [rt.model] : ai.models, fallback: ai.fallbackModel },
+    ai: {
+      configured: Boolean(ai.apiKey), provider: ai.provider, gateway: ai.baseUrl,
+      models: ai.provider === 'gemini' && rt.model ? [rt.model] : ai.models, fallback: ai.fallbackModel,
+    },
     publicBase: PUBLIC_BASE,
   });
 });
@@ -98,10 +101,10 @@ app.post('/api/shot', (req, res, next) => {
 
   let aiUrl = null;
   let aiInfo = { tried: false };
+  const cfg = aiConfig();
   try {
     await prepGuest(join(dir, 'raw.jpg'), join(dir, 'prep.jpg'));
     const rt = state.runtime;
-    const cfg = aiConfig();
     if (rt.aiEnabled && !rt.aiDisabled && cfg.apiKey) {
       aiInfo.tried = true;
       const result = await generateSuit({
@@ -130,7 +133,8 @@ app.post('/api/shot', (req, res, next) => {
   }
   state.writeMeta(id, { ai: Boolean(aiUrl), aiTried: aiInfo.tried, aiModel: aiInfo.model, aiMs: aiInfo.ms, aiAttempts: aiInfo.attempts });
   state.log('shot.done', { id, number, ai: Boolean(aiUrl), ms: Date.now() - t0 });
-  res.json({ id, number, aiUrl, rawUrl: `/shots/${id}/raw.jpg`, ai: aiInfo, style: state.runtime.style, ms: Date.now() - t0 });
+  const style = cfg.provider === 'lan' ? 'color' : state.runtime.style;
+  res.json({ id, number, aiUrl, rawUrl: `/shots/${id}/raw.jpg`, ai: aiInfo, style, ms: Date.now() - t0 });
 });
 
 // Шаг 2: готовый кадр с рамкой → архив + очередь загрузки. QR известен по id заранее.
@@ -180,6 +184,8 @@ app.post('/api/settings', (req, res) => {
 
 // Оператор: прогнать ИИ на последнем сыром кадре (проверка ключа/шлюза без гостя).
 app.post('/api/test-ai', async (req, res) => {
+  const cfg = aiConfig();
+  if (!cfg.apiKey) return res.status(400).json({ error: 'Ключ ИИ не задан в .env' });
   const last = readdirSync(state.shotsDir, { withFileTypes: true })
     .filter((d) => d.isDirectory() && existsSync(join(state.shotsDir, d.name, 'prep.jpg')))
     .map((d) => ({ id: d.name, mtime: statSync(join(state.shotsDir, d.name, 'prep.jpg')).mtimeMs }))
@@ -187,7 +193,7 @@ app.post('/api/test-ai', async (req, res) => {
   const guestPath = last ? join(state.shotsDir, last.id, 'prep.jpg') : join(root, 'smoke-in', 'guest.jpg');
   if (!existsSync(guestPath)) return res.status(404).json({ error: 'нет кадра для теста' });
   const rt = state.runtime;
-  const result = await generateSuit({ guestPath, refPath: REF_PATH, models: rt.model ? [rt.model] : undefined, log: (s, d) => state.log(s, { test: true, ...d }) });
+  const result = await generateSuit({ guestPath, refPath: REF_PATH, cfg, models: rt.model ? [rt.model] : undefined, log: (s, d) => state.log(s, { test: true, ...d }) });
   let url = null;
   if (result.ok) {
     const p = await saveResult(result, join(state.shotDir('test-' + Date.now().toString(16).padStart(32, '0')), 'ai'));

@@ -5,7 +5,7 @@ setlocal
 cd /d "%~dp0"
 
 if not exist ".env" (
-  echo [ERROR] .env not found. Copy .env.example to .env and fill AI_API_KEY and UPLOAD_TOKEN.
+  echo [ERROR] .env not found. Copy .env.example to .env. See README.md for API settings.
   pause
   exit /b 1
 )
